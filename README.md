@@ -1,267 +1,261 @@
-# Bluetooth-Radar
-Bluetooth Radar is a Windows app that listens for nearby Bluetooth devices and plots them on a live radar, so you can find lost gear, spot unknown trackers following you, and save snapshots of every device around you.
+# Bluetooth Radar
 
-# Bluetooth Radar: User Guide
- 
-Version 0.1.0 · Windows 10 (2004+) and Windows 11
- 
-Bluetooth Radar shows the Bluetooth devices around your laptop on a radar screen. Closer, stronger devices appear bigger and nearer the center. Use it to:
- 
-- Find lost items: phones, earbuds, headsets, keys with a tracker tag
-- Spot unknown trackers (AirTag, Tile, SmartTag, Google Find My tags) that may be following you
-- Save a snapshot of every device nearby, with all the data Bluetooth reveals
- 
-The app only listens. It never connects to, pairs with, or sends anything to another device. All data stays on your PC.
- 
+A Windows desktop app that listens for nearby Bluetooth devices and shows them on a radar. Stronger, closer devices appear bigger and nearer the center. Use it to find lost gear (phones, earbuds, tags) and to spot unknown trackers that may be following you.
+
+The app is passive. It listens to advertisements and never connects to, pairs with, or sends anything to another device.
+
+Version 0.1.0. C# / .NET 10 / WPF / Windows Runtime Bluetooth APIs. No third-party packages.
+
 ---
- 
+
 ## 1. Requirements
- 
-- Windows 10 version 2004 or newer, or Windows 11, 64-bit
-- A Bluetooth 4.0 or newer adapter (built into nearly every laptop since 2015, or a USB dongle)
-- Bluetooth turned on: Settings > Bluetooth & devices > Bluetooth = On
- 
-No .NET install, no admin rights, no internet connection needed.
- 
----
- 
-## 2. Install and run
- 
-1. Copy `BluetoothRadar.exe` to any folder, for example `C:\Tools\BluetoothRadar\`.
-2. Double-click it.
-3. First launch only: if Windows shows "Windows protected your PC", click **More info**, then **Run anyway**. This appears because the exe is not code-signed.
-4. Optional: right-click the exe > **Pin to Start** or **Pin to taskbar**.
- 
-Scanning starts automatically. Devices begin appearing within a few seconds.
- 
-To update, replace the exe with the new one. Your tags, settings and snapshots carry over.
- 
-To uninstall, delete the exe and the folder `%LOCALAPPDATA%\BluetoothRadar`.
- 
----
- 
-## 3. First-time setup (5 minutes)
- 
-Do these two things before relying on the app.
- 
-### Mark your own trackers as yours
- 
-Your own AirTags, Tiles and SmartTags look exactly like a stranger's. If you skip this step, they trigger a tracker alert after 10 minutes.
- 
-1. Find each of your tags in the list (the Trackers filter helps).
-2. Select it, click **Edit tag and notes**, name it ("Car keys"), check **This is mine**, and click **Save**.
- 
-Do the same for your phone, earbuds, watch and other gear so they show green and are easy to find later.
- 
-### Calibrate distance
- 
-Distance comes from signal strength, and every laptop and room is different.
- 
-1. Hold your phone exactly 1 meter (about 3 feet) from the laptop, in open air.
-2. Wait 10 seconds, then read its RSSI number in the device list (for example, -62).
-3. Close the app.
-4. Open `%LOCALAPPDATA%\BluetoothRadar\settings.json` in Notepad.
-5. Set `"DefaultRssiAt1m"` to your number (for example `-62`) and save.
-6. Reopen the app.
- 
-If distances still read too far, lower `PathLossExponent` (try 2.3). If they read too close, raise it (try 3.0).
- 
----
- 
-## 4. The screen
- 
-### Header
- 
-| Control | What it does |
+
+| Item | Requirement |
 |---|---|
-| Status line | Scan state, devices nearby now, devices seen this session, current location |
-| Location | Label stamped on snapshots (Home, Office, Car). Change it when you move. |
-| Pause scan / Start scan | Stops or resumes listening |
-| Finder mode | Opens the hot/cold finder for the selected device |
-| Export CSV / Export JSON | Saves every device seen this session |
-| Data folder | Opens the folder where the app keeps its files |
-| Take snapshot | Saves every device heard in the last 45 seconds |
- 
-### Radar
- 
-- Your laptop sits at the center.
-- Rings mark about 1, 3, 10 and 20 meters.
-- Bigger dot = stronger signal.
-- Dots fade when a device goes quiet and disappear after 45 seconds of silence.
-- Click a dot to see its details.
-- Filter chips: All, Tagged, Unknown, Watching, Trackers.
-- Search box: matches name, tag, notes, maker, kind or address.
-- All labels: shows a name on every dot. By default only the 8 strongest, your tagged devices, and trackers get labels.
- 
-Colors:
- 
-| Color | Meaning |
-|---|---|
-| Green | Tagged or marked as mine |
-| Gray | Unknown |
-| Amber | On your watch list |
-| Red | Possible tracker (see section 6) |
- 
-The angle of a dot is not real. A single laptop antenna cannot tell direction, so each device gets a fixed position around the circle. Only the distance from the center means something.
- 
-### Details panel
- 
-| Field | Meaning |
-|---|---|
-| Signal | Latest reading in dBm. -40 is very close, -70 is across a room, -90 is far or behind walls. |
-| Est. distance | Rough estimate in meters |
-| Trend | Closer, Farther or Steady over the last 10 to 20 seconds |
-| Signal graph | Smoothed signal over the last 5 minutes |
-| Address / Address type | Bluetooth address and whether it is fixed or rotates for privacy |
-| Services | What the device advertises (for example, HID for a mouse, Tile, Fast Pair) |
-| Manufacturer data | Raw bytes the device broadcasts, with the maker name |
-| Decoded | What the app recognized (for example, "Apple Find My (offline finding)") |
-| Snapshot history | How many saved snapshots include it, and at which locations |
-| Fingerprint | ID the app uses to follow a device across address changes |
- 
-Buttons: **Find this device**, **Edit tag and notes**, **Mark as mine**, **Add to watch list**, **Copy details as JSON**.
- 
-### Device list
- 
-Every device seen since the app started, sorted strongest first. Click a row to select it. Drag the bar above the list to resize it.
- 
----
- 
-## 5. Find a lost item
- 
-1. Make sure the item can broadcast:
-   - Phone: Bluetooth on. A lit screen helps.
-   - Earbuds: take them out of the case. Earbuds in a closed case, or connected to your phone, often go silent.
-   - Tracker tags: always broadcast while the battery is good.
-2. Select the item on the radar or in the list.
-3. Click **Find this device**.
-4. Walk around with the laptop and watch the number:
-   - The number rises (toward -40) as you get closer.
-   - Beeps speed up as you get closer.
-   - Very close / Close / Warmer / Far appears in color.
-5. Turn slowly in place. Your body blocks signal, so the reading drops when you face away from the item.
- 
-A reading above about -55 dBm usually means the item is within 1 to 2 meters.
- 
----
- 
-## 6. Unwanted tracker detection
- 
-A device turns red and the alert banner appears when all three are true:
- 
-1. It matches a known tracker format: Apple Find My (AirTag or a separated Find My device), Tile, Samsung SmartTag, or a Google Find My Device network tag.
-2. You have not marked it as yours.
-3. Either it has stayed near you for 10 minutes or more, or it appears in snapshots taken at 2 or more different locations.
- 
-Rule 3 works best with snapshots. A laptop sits still most of the time, so get in the habit of this:
- 
-1. Set the Location box when you arrive somewhere (Home, Office, Gym, Car).
-2. Click **Take snapshot**.
- 
-A tag that shows up at home, at the office and in your car is worth investigating.
- 
-### If you find a tracker you did not place
- 
-- Select it and click **Find this device** to locate it physically.
-- Most trackers can be identified by holding an NFC phone against them.
-- If you believe someone is tracking you, contact local law enforcement before you remove or disable it. The device may be evidence.
- 
-Your phone also runs its own unknown-tracker alerts (iPhone and Android). Bluetooth Radar adds a second view on your laptop.
- 
----
- 
-## 7. Snapshots and exports
- 
-### Snapshot
- 
-Saves every device heard in the last 45 seconds, with all fields, to:
- 
+| OS | Windows 10 version 2004 (build 19041) or newer, or Windows 11 |
+| Bluetooth | Built-in or USB adapter with Bluetooth 4.0+ (Low Energy). Nearly every laptop since 2015 qualifies. |
+| SDK | .NET 10 SDK (x64) |
+| Editor | VS Code with the **C# Dev Kit** extension (`ms-dotnettools.csdevkit`) |
+
+Check the SDK:
+
+```powershell
+dotnet --list-sdks
 ```
-%LOCALAPPDATA%\BluetoothRadar\snapshots\snapshot-<date>-<time>-<location>.json
+
+You need a line that starts with `10.`. If not, install it:
+
+```powershell
+winget install Microsoft.DotNet.SDK.10
 ```
- 
+
+Then close and reopen your terminal and VS Code.
+
+Check Bluetooth: Settings > Bluetooth & devices > Bluetooth must be **On**.
+
+---
+
+## 2. Open and run in VS Code
+
+1. Unzip the package to a folder, for example `C:\dev\BluetoothRadar`.
+2. In VS Code: File > Open Folder > select `BluetoothRadar`.
+3. Accept the prompt to install the recommended C# Dev Kit extension if it appears.
+4. Accept "Do you trust the authors" for this folder.
+5. Press **F5**. VS Code runs the `build` task, then launches the app with the debugger attached.
+
+To run from a terminal instead (VS Code: Terminal > New Terminal):
+
+```powershell
+cd C:\dev\BluetoothRadar
+dotnet restore
+dotnet build
+dotnet run
+```
+
+The first build downloads the WPF and Windows SDK reference packs from NuGet. That needs internet access once.
+
+---
+
+## 3. Build a standalone .exe
+
+Run the VS Code task (Terminal > Run Task > `publish (single exe)`), or:
+
+```powershell
+dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+```
+
+Output:
+
+```
+bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\BluetoothRadar.exe
+```
+
+That single file runs on any 64-bit Windows 10 2004+ / Windows 11 machine without .NET installed (about 70 to 150 MB because it carries the runtime).
+
+For a much smaller exe on machines that already have the .NET 10 Desktop Runtime:
+
+```powershell
+dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true
+```
+
+For an ARM laptop (Snapdragon / Copilot+ PC), replace `win-x64` with `win-arm64`.
+
+Copy the exe anywhere and double-click it. Pin it to Start or the taskbar if you like. No installer, no admin rights.
+
+**SmartScreen:** an unsigned exe you built may trigger "Windows protected your PC". Click More info > Run anyway. Signing the exe with a code-signing certificate removes this.
+
+---
+
+## 4. Using the app
+
+### Main window
+
+| Area | What it does |
+|---|---|
+| Header | Scan status, location label, Pause/Start scan, Finder mode, Export CSV/JSON, Data folder, Take snapshot |
+| Alert banner | Appears when an untagged tracker meets the tracker rules (section 6) |
+| Radar | Rings at 1, 3, 10, 20 m. Click a dot to select it. Filter chips and search narrow what is shown. "All labels" labels every dot. |
+| Details panel | Signal, estimated distance, trend, 5-minute signal graph, address and type, advertised services, raw manufacturer bytes, decoded notes, snapshot history, fingerprint |
+| Device list | Every device seen this session, sorted by signal. Drag the splitter to resize. |
+
+Colors: green = tagged or mine, gray = unknown, amber = watching, red = possible tracker.
+
+### Tagging
+
+Select a device, then:
+
+- **Edit tag and notes**: give it a name ("Drew's earbuds"), add notes, mark it as mine, or watch it.
+- **Mark as mine**: trusted. A device marked as mine is never flagged as a tracker. Do this for your own AirTags, Tiles and SmartTags first, or they will raise alerts.
+- **Add to watch list**: highlight a device you want to keep an eye on.
+
+Tags save immediately to `tags.json` and reload next time.
+
+### Finding a lost item
+
+1. Make sure the item is powered on and out of its case. Earbuds in a closed case, or earbuds connected to your phone, often stop advertising.
+2. Select it on the radar or list (tag it first so it is easy to find next time).
+3. Click **Find this device** or **Finder mode**.
+4. Carry the laptop around. The number rises and beeps speed up as you get closer. Above about -55 dBm the item is usually within 1 to 2 m.
+
+Bluetooth tells you strength, not direction. Turn slowly in place; your body blocks signal, so the reading drops when you face away from the item.
+
+### Snapshots
+
+1. Set the **Location** box (Home, Office, Car, Gym...).
+2. Click **Take snapshot**. Every device heard in the last 45 seconds is saved with all its data to `snapshots\snapshot-<date>-<time>-<location>.json`.
+
+Take snapshots at different places you go. The tracker rules use them to find a device that shows up in more than one location.
+
 ### Export
- 
-- **Export CSV**: opens in Excel. One row per device seen this session.
-- **Export JSON**: the same data in a structured format.
-- Default folder: `%LOCALAPPDATA%\BluetoothRadar\exports\`
- 
-Fields include address, address type, name, tag, maker, kind, tracker type, status, raw and smoothed signal, estimated distance, TX power, services, manufacturer data, decoded notes, fingerprint, and first and last seen times.
- 
-Snapshots and exports identify other people's devices. Keep them private.
- 
+
+- **Export CSV** opens in Excel. One row per device seen this session, all fields.
+- **Export JSON** holds the same data in a structured form.
+- **Copy details as JSON** (details panel) copies one device to the clipboard.
+
 ---
- 
-## 8. Settings
- 
-Edit `%LOCALAPPDATA%\BluetoothRadar\settings.json` with Notepad while the app is closed.
- 
-| Setting | Default | What it controls |
-|---|---|---|
-| `Location` | Home | Last location label used |
-| `PathLossExponent` | 2.7 | Distance model. 2.0 open room, 2.5 to 3.0 typical house, 3.5+ through walls |
-| `DefaultRssiAt1m` | -59 | Expected signal at 1 meter. Calibrate this (section 3). |
-| `RadarStaleSeconds` | 45 | Seconds of silence before a dot leaves the radar |
-| `TrackerPresenceMinutes` | 10 | Minutes near you before an unknown tracker is flagged |
-| `TrackerLocationThreshold` | 2 | Snapshot locations before an unknown tracker is flagged |
-| `ShowAllLabels` | false | Label every dot |
-| `MinRssi` | -100 | Ignore devices weaker than this. Set to -85 to hide distant clutter. |
- 
-Delete `settings.json` to restore defaults.
- 
----
- 
-## 9. Where your data lives
- 
+
+## 5. Where data lives
+
 ```
 %LOCALAPPDATA%\BluetoothRadar\
-    settings.json   settings
-    tags.json       your names, notes, "mine" and watch flags
-    snapshots\      one file per snapshot
-    exports\        default export folder
-    error.log       created only if the app hits an error
+    settings.json        app settings (edit while the app is closed)
+    tags.json            your tags
+    snapshots\           one JSON file per snapshot
+    exports\             default export folder
+    error.log            written only if something crashes
 ```
- 
-Paste `%LOCALAPPDATA%\BluetoothRadar` into the File Explorer address bar, or click **Data folder** in the app.
- 
-Back up `tags.json` and `snapshots\` to keep your history when you move to a new PC.
- 
+
+Click **Data folder** in the app to open it. Delete the folder to reset everything.
+
+### settings.json
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `Location` | Home | Label stamped on snapshots |
+| `PathLossExponent` | 2.7 | Distance model. 2.0 open room, 2.5 to 3.0 typical house, 3.5+ through walls. Raise it if distances read too far; lower it if they read too close. |
+| `DefaultRssiAt1m` | -59 | Expected signal at 1 m when a device does not advertise TX power. Calibrate: hold a known device 1 m away, read its smoothed RSSI, put that number here. |
+| `RadarStaleSeconds` | 45 | Seconds of silence before a dot leaves the radar |
+| `TrackerPresenceMinutes` | 10 | Minutes of continuous presence before an untagged tracker is flagged |
+| `TrackerLocationThreshold` | 2 | Snapshot locations before an untagged tracker is flagged |
+| `ShowAllLabels` | false | Label every dot |
+| `MinRssi` | -100 | Ignore anything weaker than this |
+
+`settings.sample.json` in this folder shows the format.
+
 ---
- 
-## 10. What to expect
- 
-- **Distance is an estimate.** Expect 1 to 3 meters of error up close, more past 10 meters, through walls, or near metal and people.
-- **Direction is not available.** Use Finder mode and walk.
-- **Phones and earbuds change their address** about every 15 minutes for privacy. The app follows them by fingerprint and moves your tag to the new address automatically ("tag auto-relinked" appears in Flags). With two identical models nearby, it skips the relink rather than guess, and you may need to re-tag.
-- **Classic Bluetooth devices** (older headsets, car kits, TVs) refresh every 30 seconds. Windows often gives no signal reading for them, so many show in the list but not on the radar.
-- **Silent devices are invisible.** Anything off, asleep, or connected without advertising will not appear.
-- **Quiet areas are normal.** A house may show 5 to 15 devices; an office or coffee shop can show 100+.
- 
+
+## 6. Tracker detection rules
+
+A device turns red when all three are true:
+
+1. Its advertisement matches a known tracker format: Apple Find My (AirTag or a separated Find My device), Tile, Samsung SmartTag, or a Google Find My Device network tag.
+2. You have not marked it as mine.
+3. It has been near you continuously for 10+ minutes, **or** it appears in snapshots from 2+ different locations.
+
+Your laptop usually sits still, so rule 3b is the stronger signal. A tag that is at home, at the office, and in your car is worth checking. Apple and Google phones run their own unknown-tracker alerts; this app adds a second view on your laptop.
+
+If you find a tracker you did not place: AirTags and many others can be identified by holding them near an NFC phone. If you believe you are being tracked, contact local law enforcement before you disable it, since the device may be evidence.
+
 ---
- 
-## 11. Troubleshooting
- 
-| Problem | Fix |
+
+## 7. What the radar can and cannot tell you
+
+- **Distance is an estimate.** It comes from signal strength (log-distance path-loss model, Kalman-smoothed). Expect about 1 to 3 m accuracy up close and much worse past 10 m, through walls, or near metal and bodies.
+- **Angle is not real.** One antenna cannot measure direction. Each device gets a fixed angle derived from its ID so dots stay put. Use Finder mode and walk to locate something.
+- **Rotating addresses.** iPhones, modern Android phones, earbuds and many tags change their Bluetooth address about every 15 minutes. The app builds a fingerprint from the advertisement shape and auto-relinks your tag when the address changes, marked "tag auto-relinked". Two identical models nearby share a fingerprint, so the relink skips rather than guesses when it sees more than one candidate.
+- **Classic Bluetooth** devices (older headsets, car kits, TVs) are found through a Windows inquiry every 30 seconds. Windows often reports no signal strength for them, so many appear in the list but not on the radar.
+- **Silent devices are invisible.** A device that is off, asleep, or connected and not advertising will not show up.
+
+---
+
+## 8. Full maker list (optional)
+
+The app ships with about 25 common Bluetooth company IDs. For all of them (over 3,000):
+
+1. Download `company_identifiers.yaml` from the Bluetooth SIG public repository:
+   `https://bitbucket.org/bluetooth-SIG/public/src/main/assigned_numbers/company_identifiers/`
+2. Put it in the project folder (it is copied next to the exe on build), or in `%LOCALAPPDATA%\BluetoothRadar\`.
+3. Restart the app.
+
+---
+
+## 9. Troubleshooting
+
+| Symptom | Fix |
 |---|---|
-| "No Bluetooth adapter found" | Device Manager > Bluetooth: enable or update the adapter, or plug in a USB Bluetooth dongle |
-| "Bluetooth is Off" | Settings > Bluetooth & devices > turn on, then click **Start scan** |
-| Scanner stopped (RadioNotAvailable) | Bluetooth turned off or the adapter reset. Turn it on and click **Start scan**. |
-| Radar stays empty | Toggle Bluetooth off and on, restart the app, check `MinRssi` is -100 |
-| Very few devices | Normal at home. Phones advertise more with the screen on. |
-| My own tracker shows red | Select it > **Mark as mine** |
-| My tag moved to the wrong device | Remove the tag from the wrong device and re-tag the right one |
-| Distances look wrong | Calibrate (section 3) |
-| No beep in Finder mode | Check the Windows volume mixer and that sound is not muted |
-| SmartScreen blocks the exe | More info > Run anyway |
-| Work laptop shows nothing | Company policy may block Bluetooth scanning. Try a personal PC. |
-| App closes or shows an error | Send `%LOCALAPPDATA%\BluetoothRadar\error.log` with a description of what you were doing |
- 
+| `dotnet` is not recognized | Install the .NET 10 SDK and reopen the terminal |
+| `NETSDK1045` / targets .NET 10 error | Your SDK is older. Install the .NET 10 SDK. |
+| Build error about `Windows.Devices` | Confirm the `TargetFramework` in the .csproj is `net10.0-windows10.0.19041.0`, then `dotnet restore` |
+| "No Bluetooth adapter found" | Device Manager > Bluetooth. Update or re-enable the adapter. |
+| "Bluetooth is Off" | Settings > Bluetooth & devices > turn it on, then click Start scan |
+| Scanner stops with `RadioNotAvailable` | Bluetooth was turned off or the adapter reset. Turn it on and click Start scan. |
+| Radar empty but Bluetooth on | Toggle Bluetooth off and on, restart the app, and confirm `MinRssi` is -100 in settings.json |
+| Very few devices | Normal in a quiet house. Phones advertise more when the screen is on. |
+| Distances look wrong | Calibrate `DefaultRssiAt1m` and `PathLossExponent` (section 5) |
+| No beep in Finder | Some laptops route `Console.Beep` to a muted device. Check the volume mixer. |
+| App closed unexpectedly | Read `%LOCALAPPDATA%\BluetoothRadar\error.log` |
+
+Corporate laptops: device policy can block Bluetooth scanning for desktop apps. Test on a personal machine if results are empty.
+
 ---
- 
-## 12. Privacy and legal
- 
-- The app receives public Bluetooth broadcasts. It does not connect to or interfere with any device.
-- Receiving these broadcasts is legal in the US. Laws vary elsewhere.
-- Do not use the app to track, follow or monitor another person.
-- Nothing leaves your PC. There is no account, telemetry or cloud sync.
- 
+
+## 10. Project layout
+
+```
+BluetoothRadar.csproj      net10.0-windows10.0.19041.0, WPF, no NuGet packages
+App.xaml(.cs)              startup, theme, crash logging
+app.manifest               per-monitor DPI, Windows 10/11
+Core\                      platform-neutral logic
+  Models.cs                AdvertisementInfo, DeviceTag, Snapshot, AppSettings
+  AdvertisementDecoder.cs  Apple, Microsoft, Google, Tile, SmartTag, Eddystone decoding; fingerprint
+  CompanyIds.cs            SIG company names (+ optional YAML)
+  SignalMath.cs            Kalman filter, distance estimate
+  DeviceViewModel.cs       live state per device
+  DeviceRegistry.cs        device table, tag relinking
+  TrackerDetector.cs       tracker rules
+  DataStore.cs             JSON files, CSV/JSON export
+Services\                  Windows Bluetooth
+  BleScanner.cs            BluetoothLEAdvertisementWatcher (active scan)
+  ClassicScanner.cs        DeviceWatcher on Classic Bluetooth endpoints
+  BluetoothStatus.cs       adapter and radio checks
+UI\                        WPF
+  MainWindow.xaml(.cs)     main window
+  RadarControl.cs          radar drawn with DrawingContext
+  FinderWindow.xaml(.cs)   hot/cold finder with audio
+  TagWindow.xaml(.cs)      tag editor
+  Theme.xaml, Converters.cs
+```
+
+### Ideas for the next version
+
+- Snapshot compare view (what is new, what left, what moved between locations)
+- SQLite storage once snapshot history grows large
+- Optional GATT "probe" for your own devices only (read Device Information service)
+- Tray mode with Windows toast alerts for new trackers
+- Extended advertising (Bluetooth 5) on Windows 11
+
+---
+
+## 11. Legal and privacy
+
+Receiving public Bluetooth advertisements is legal in the US. The data you collect can still identify other people's devices, so keep snapshots private and do not use the app to track anyone. All data stays on your PC.

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- The 10.0.19041.0 suffix pulls in the Windows SDK projections (Windows.Devices.Bluetooth etc.). -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>BluetoothRadar</AssemblyName>
+    <RootNamespace>BluetoothRadar</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.1.0</Version>
+    <Product>Bluetooth Radar</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Optional: full Bluetooth SIG company list. Copied to the output folder if present. -->
+    <None Include="company_identifiers.yaml" Condition="Exists('company_identifiers.yaml')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
