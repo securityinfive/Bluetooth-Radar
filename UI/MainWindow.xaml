@@ -1,0 +1,251 @@
+<Window x:Class="BluetoothRadar.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:BluetoothRadar.UI"
+        Title="Bluetooth Radar" Width="1440" Height="940" MinWidth="1000" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource WindowBg}" Foreground="{StaticResource Text}"
+        FontFamily="Segoe UI" FontSize="13">
+    <Window.Resources>
+        <ui:CategoryBrushConverter x:Key="CatBrush"/>
+        <ui:EmptyToCollapsedConverter x:Key="EmptyCollapsed"/>
+    </Window.Resources>
+
+    <Grid Margin="20,16,20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="3*" MinHeight="380"/>
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="2*" MinHeight="160"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,12" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                <Viewbox Width="34" Height="34" Margin="0,0,12,0">
+                    <Canvas Width="36" Height="36">
+                        <Ellipse Width="32" Height="32" Canvas.Left="2" Canvas.Top="2" Stroke="#2DD4BF" StrokeThickness="2"/>
+                        <Ellipse Width="20" Height="20" Canvas.Left="8" Canvas.Top="8" Stroke="#2DD4BF" StrokeThickness="2"/>
+                        <Ellipse Width="6" Height="6" Canvas.Left="15" Canvas.Top="15" Fill="#2DD4BF"/>
+                        <Line X1="18" Y1="18" X2="30" Y2="8" Stroke="#2DD4BF" StrokeThickness="2"/>
+                    </Canvas>
+                </Viewbox>
+                <StackPanel>
+                    <TextBlock Text="Bluetooth Radar" FontSize="20" FontWeight="Bold"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                        <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#8B949E" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="StatusText" Text="Starting…" Foreground="{StaticResource Muted}"/>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+
+            <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" HorizontalAlignment="Right">
+                <TextBlock Text="Location" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox x:Name="LocationBox" Width="130" Margin="0,0,10,0" ToolTip="Label saved with each snapshot. Used to spot trackers that follow you between places."
+                         LostFocus="LocationBox_LostFocus"/>
+                <Button x:Name="ScanButton" Content="Pause scan" Margin="0,0,8,0" Click="ScanButton_Click"/>
+                <Button Content="Finder mode" Margin="0,0,8,0" Click="Finder_Click"/>
+                <Button Content="Export CSV" Margin="0,0,8,0" Click="ExportCsv_Click"/>
+                <Button Content="Export JSON" Margin="0,0,8,0" Click="ExportJson_Click"/>
+                <Button Content="Data folder" Margin="0,0,8,0" Click="OpenFolder_Click"/>
+                <Button Content="Take snapshot" Style="{StaticResource AccentButton}" Click="Snapshot_Click"/>
+            </WrapPanel>
+        </DockPanel>
+
+        <!-- Tracker alert -->
+        <Border x:Name="AlertBanner" Grid.Row="1" Visibility="Collapsed" Margin="0,0,0,12" Padding="14,10"
+                Background="#2A1416" BorderBrush="#6E2A2C" BorderThickness="1" CornerRadius="10">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="View device" Click="AlertView_Click"
+                        Background="Transparent" BorderBrush="#6E2A2C" Foreground="#FFB3AE"/>
+                <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0">
+                    <Run Text="Possible tracker nearby. " FontWeight="Bold" Foreground="#FFB3AE"/>
+                    <Run x:Name="AlertText" Foreground="#E6C9C7"/>
+                </TextBlock>
+            </DockPanel>
+        </Border>
+
+        <!-- Radar + details -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="400"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource Card}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" LastChildFill="False">
+                        <WrapPanel DockPanel.Dock="Left">
+                            <RadioButton GroupName="Filter" Content="All" Tag="All" IsChecked="True" Checked="Filter_Checked"/>
+                            <RadioButton GroupName="Filter" Content="Tagged" Tag="Tagged" Checked="Filter_Checked"/>
+                            <RadioButton GroupName="Filter" Content="Unknown" Tag="Unknown" Checked="Filter_Checked"/>
+                            <RadioButton GroupName="Filter" Content="Watching" Tag="Watching" Checked="Filter_Checked"/>
+                            <RadioButton GroupName="Filter" Content="Trackers" Tag="Trackers" Checked="Filter_Checked"/>
+                        </WrapPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <CheckBox x:Name="LabelsCheck" Content="All labels" Margin="0,0,12,0" Click="LabelsCheck_Click"/>
+                            <TextBox x:Name="SearchBox" Width="220" TextChanged="SearchBox_TextChanged"
+                                     ToolTip="Search name, tag, maker, kind or address"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                        <Ellipse Width="10" Height="10" Fill="#3FB950" Margin="0,0,6,0"/><TextBlock Text="Tagged / mine" Style="{StaticResource Label}" Margin="0,0,16,0"/>
+                        <Ellipse Width="10" Height="10" Fill="#8B949E" Margin="0,0,6,0"/><TextBlock Text="Unknown" Style="{StaticResource Label}" Margin="0,0,16,0"/>
+                        <Ellipse Width="10" Height="10" Fill="#D29922" Margin="0,0,6,0"/><TextBlock Text="Watching" Style="{StaticResource Label}" Margin="0,0,16,0"/>
+                        <Ellipse Width="10" Height="10" Fill="#F85149" Margin="0,0,6,0"/><TextBlock Text="Possible tracker" Style="{StaticResource Label}" Margin="0,0,24,0"/>
+                        <TextBlock Text="Dot size = signal · distance from center = estimated range · angle is fixed per device" Style="{StaticResource Label}"/>
+                    </StackPanel>
+
+                    <ui:RadarControl x:Name="Radar"/>
+                </DockPanel>
+            </Border>
+
+            <!-- Details -->
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <Grid>
+                    <TextBlock x:Name="DetailsEmpty" Text="Select a device on the radar or in the list."
+                               Foreground="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <DockPanel x:Name="DetailsPanel" Visibility="Collapsed">
+                        <UniformGrid DockPanel.Dock="Bottom" Columns="2" Margin="0,10,0,0">
+                            <Button Content="Find this device" Style="{StaticResource AccentButton}" Margin="0,0,5,8" Click="Finder_Click"/>
+                            <Button Content="Edit tag and notes" Margin="5,0,0,8" Click="EditTag_Click"/>
+                            <Button x:Name="MineButton" Content="Mark as mine" Margin="0,0,5,0" Click="Mine_Click"/>
+                            <Button x:Name="WatchButton" Content="Add to watch list" Margin="5,0,0,0" Click="Watch_Click"/>
+                        </UniformGrid>
+
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Right" CornerRadius="10" Padding="9,3" VerticalAlignment="Top"
+                                            Background="#22FFFFFF">
+                                        <TextBlock Text="{Binding CategoryText}" FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{Binding Category, Converter={StaticResource CatBrush}}"/>
+                                    </Border>
+                                    <StackPanel>
+                                        <TextBlock Text="SELECTED DEVICE" Style="{StaticResource Label}"/>
+                                        <TextBlock Text="{Binding DisplayName}" FontSize="20" FontWeight="Bold" TextWrapping="Wrap" Margin="0,2,8,0"/>
+                                        <TextBlock Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,12">
+                                            <Run Text="{Binding Kind, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Maker, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <UniformGrid Columns="3" Margin="0,0,0,12">
+                                    <Border Style="{StaticResource Stat}" Margin="0,0,5,0">
+                                        <StackPanel><TextBlock Text="Signal" Style="{StaticResource Label}"/>
+                                            <TextBlock Text="{Binding RssiText}" FontSize="18" FontWeight="Bold" Margin="0,4,0,0"/></StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Stat}" Margin="5,0,5,0">
+                                        <StackPanel><TextBlock Text="Est. distance" Style="{StaticResource Label}"/>
+                                            <TextBlock Text="{Binding DistanceText}" FontSize="18" FontWeight="Bold" Margin="0,4,0,0"/></StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Stat}" Margin="5,0,0,0">
+                                        <StackPanel><TextBlock Text="Trend" Style="{StaticResource Label}"/>
+                                            <TextBlock Text="{Binding TrendText}" FontSize="16" FontWeight="Bold" Margin="0,5,0,0"/></StackPanel>
+                                    </Border>
+                                </UniformGrid>
+
+                                <TextBlock Text="Signal, last 5 minutes" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+                                <Border Background="{StaticResource InsetBg}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Height="56" Margin="0,0,0,12">
+                                    <Canvas x:Name="SparkCanvas" ClipToBounds="True" Margin="4">
+                                        <Polyline x:Name="Spark" Stroke="#2DD4BF" StrokeThickness="2"/>
+                                    </Canvas>
+                                </Border>
+
+                                <TextBlock Text="Tag notes" Style="{StaticResource Label}" Visibility="{Binding Tag.Notes, Converter={StaticResource EmptyCollapsed}}"/>
+                                <TextBlock Text="{Binding Tag.Notes}" Style="{StaticResource Value}" Visibility="{Binding Tag.Notes, Converter={StaticResource EmptyCollapsed}}"/>
+
+                                <TextBlock Text="Address" Style="{StaticResource Label}"/>
+                                <TextBlock Text="{Binding AddressText}" Style="{StaticResource Mono}"/>
+                                <TextBlock Text="Address type" Style="{StaticResource Label}"/>
+                                <TextBlock Text="{Binding AddressKindText}" Style="{StaticResource Value}"/>
+                                <TextBlock Text="Transport" Style="{StaticResource Label}"/>
+                                <TextBlock Text="{Binding TransportText}" Style="{StaticResource Value}"/>
+                                <TextBlock Text="Flags" Style="{StaticResource Label}" Visibility="{Binding FlagsText, Converter={StaticResource EmptyCollapsed}}"/>
+                                <TextBlock Text="{Binding FlagsText}" Style="{StaticResource Value}" Visibility="{Binding FlagsText, Converter={StaticResource EmptyCollapsed}}"/>
+                                <TextBlock Text="Services" Style="{StaticResource Label}"/>
+                                <TextBlock Text="{Binding ServicesText}" Style="{StaticResource Mono}"/>
+                                <TextBlock Text="Manufacturer data" Style="{StaticResource Label}"/>
+                                <TextBlock Text="{Binding ManufacturerText}" Style="{StaticResource Mono}"/>
+                                <TextBlock Text="Decoded" Style="{StaticResource Label}" Visibility="{Binding NotesText, Converter={StaticResource EmptyCollapsed}}"/>
+                                <TextBlock Text="{Binding NotesText}" Style="{StaticResource Value}" Visibility="{Binding NotesText, Converter={StaticResource EmptyCollapsed}}"/>
+                                <TextBlock Text="First seen / last seen" Style="{StaticResource Label}"/>
+                                <TextBlock Style="{StaticResource Value}"><Run Text="{Binding FirstSeenText, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding AgeText, Mode=OneWay}"/></TextBlock>
+                                <TextBlock Text="Snapshot history" Style="{StaticResource Label}"/>
+                                <TextBlock Text="{Binding HistoryText}" Style="{StaticResource Value}"/>
+                                <TextBlock Text="Fingerprint" Style="{StaticResource Label}"/>
+                                <TextBlock Text="{Binding Fingerprint}" Style="{StaticResource Mono}"/>
+                                <Button Content="Copy details as JSON" HorizontalAlignment="Left" Click="CopyDetails_Click" Margin="0,4,0,4"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <GridSplitter Grid.Row="3" Height="6" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="#1A1F27" ResizeDirection="Rows"/>
+
+        <!-- Device list -->
+        <Border Grid.Row="4" Style="{StaticResource Card}" Padding="12">
+            <DataGrid x:Name="DeviceGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                      HeadersVisibility="Column" GridLinesVisibility="Horizontal" BorderThickness="0"
+                      Background="{StaticResource PanelBg}" RowBackground="{StaticResource PanelBg}" AlternatingRowBackground="#141920"
+                      Foreground="{StaticResource Text}" HorizontalGridLinesBrush="#1F252D" CanUserResizeRows="False"
+                      SelectionChanged="DeviceGrid_SelectionChanged" EnableRowVirtualization="True">
+                <DataGrid.ColumnHeaderStyle>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="{StaticResource PanelBg}"/>
+                        <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+                        <Setter Property="Padding" Value="8,6"/>
+                        <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                    </Style>
+                </DataGrid.ColumnHeaderStyle>
+                <DataGrid.CellStyle>
+                    <Style TargetType="DataGridCell">
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="Padding" Value="8,6"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="DataGridCell">
+                                    <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                                        <ContentPresenter VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#1C2A36"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.CellStyle>
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="" Width="28">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Ellipse Width="9" Height="9" Fill="{Binding Category, Converter={StaticResource CatBrush}}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Name / tag" Binding="{Binding DisplayName, Mode=OneWay}" Width="2*"/>
+                    <DataGridTextColumn Header="Status" Binding="{Binding CategoryText, Mode=OneWay}" Width="110"/>
+                    <DataGridTextColumn Header="Kind" Binding="{Binding Kind, Mode=OneWay}" Width="1.5*"/>
+                    <DataGridTextColumn Header="Maker" Binding="{Binding Maker, Mode=OneWay}" Width="*"/>
+                    <DataGridTextColumn Header="RSSI" Binding="{Binding SmoothedText, Mode=OneWay}" Width="60"/>
+                    <DataGridTextColumn Header="Distance" Binding="{Binding DistanceText, Mode=OneWay}" Width="80"/>
+                    <DataGridTextColumn Header="Trend" Binding="{Binding TrendText, Mode=OneWay}" Width="90"/>
+                    <DataGridTextColumn Header="Address" Binding="{Binding AddressText, Mode=OneWay}" Width="140"/>
+                    <DataGridTextColumn Header="Type" Binding="{Binding TransportText, Mode=OneWay}" Width="120"/>
+                    <DataGridTextColumn Header="Last seen" Binding="{Binding AgeText, Mode=OneWay}" Width="80"/>
+                    <DataGridTextColumn Header="First seen" Binding="{Binding FirstSeenText, Mode=OneWay}" Width="130"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</Window>

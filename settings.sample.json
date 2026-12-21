@@ -1,0 +1,10 @@
+{
+  "Location": "Home",
+  "PathLossExponent": 2.7,
+  "DefaultRssiAt1m": -59,
+  "RadarStaleSeconds": 45,
+  "TrackerPresenceMinutes": 10,
+  "TrackerLocationThreshold": 2,
+  "ShowAllLabels": false,
+  "MinRssi": -100
+}
