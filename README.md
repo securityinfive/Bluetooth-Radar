@@ -6,6 +6,7 @@ The app is passive. It listens to advertisements and never connects to, pairs wi
 
 Version 0.1.0. C# / .NET 10 / WPF / Windows Runtime Bluetooth APIs. No third-party packages.
 
+![Bluetooth Radar](preview.jfif)
 ---
 
 ## 1. Requirements
