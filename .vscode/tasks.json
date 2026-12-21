@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "command": "dotnet",
+      "type": "process",
+      "args": ["build", "${workspaceFolder}/BluetoothRadar.csproj"],
+      "problemMatcher": "$msCompile",
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "publish (single exe)",
+      "command": "dotnet",
+      "type": "process",
+      "args": ["publish", "${workspaceFolder}/BluetoothRadar.csproj", "-c", "Release", "-r", "win-x64",
+               "--self-contained", "true", "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true"],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}
